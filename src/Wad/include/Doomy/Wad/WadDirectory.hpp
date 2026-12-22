@@ -2,11 +2,12 @@
 
 #include <array>
 #include <cstdint>
-#include <string_view>
 #include <span>
+#include <string_view>
 #include <vector>
 
 #include "Doomy/Core/Error.hpp"
+#include "Doomy/Core/Types.hpp"
 
 namespace Doomy::Wad {
 
@@ -22,7 +23,7 @@ struct WadDirEntry {
 
 class WadDirectory {
    public:
-    WadDirectory(const WadFile& file);
+    static Core::Result<Core::Scope<WadDirectory>> Create(const WadFile& file);
 
     Core::Result<const WadDirEntry> Find(std::string_view name) const;
     Core::Result<size_t> GetIndex(std::string_view name) const;
@@ -30,6 +31,8 @@ class WadDirectory {
     std::span<const WadDirEntry> GetEntries() const { return m_Entries; }
 
    private:
+    WadDirectory(std::vector<WadDirEntry> entries);
+
     std::vector<WadDirEntry> m_Entries;
 };
 

@@ -26,8 +26,14 @@ int main(int argc, char** argv) {
     }
     auto wad = std::move(wadRet.value());
 
-    Wad::WadDirectory wadDir(*wad);
-    for (auto& entry : wadDir.GetEntries()) {
+    auto wadDirRet = Wad::WadDirectory::Create(*wad);
+    if (!wadDirRet) {
+        DOOMY_LOG_FATAL("{}", wadDirRet.error().msg);
+        return EXIT_FAILURE;
+    }
+    auto wadDir = std::move(wadDirRet.value());
+
+    for (auto& entry : wadDir->GetEntries()) {
         DOOMY_LOG_DEBUG("{}", entry.ToString());
     }
 

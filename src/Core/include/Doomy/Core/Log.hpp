@@ -31,7 +31,7 @@ void Logf(const Level lvl, std::format_string<Args...> fmt, Args&&... args) {
     Write(lvl, std::format(fmt, std::forward<Args>(args)...));
 }
 
-}  // namespace Core::Log
+}  // namespace Doomy::Core::Log
 
 #define DOOMY_LOG_TRACE(...) ::Doomy::Core::Log::Logf(::Doomy::Core::Log::Level::Trace, __VA_ARGS__)
 #define DOOMY_LOG_DEBUG(...) ::Doomy::Core::Log::Logf(::Doomy::Core::Log::Level::Debug, __VA_ARGS__)

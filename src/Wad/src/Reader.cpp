@@ -1,12 +1,13 @@
 #include "Doomy/Wad/Reader.hpp"
 
-#include "Doomy/Core/Exception.hpp"
+#include "Doomy/Core/Error.hpp"
+#include "WadError.hpp"
 
 namespace Doomy::Wad {
 
-uint32_t ReadU32(std::span<const uint8_t> data, size_t offset) {
+Core::Result<uint32_t> ReadU32(std::span<const uint8_t> data, size_t offset) {
     if (offset + sizeof(uint32_t) > data.size()) {
-        throw Core::OutOfRange("ReadU32: Offset out of bounds!");
+        return Core::Unexpected{WadError("ReadU32: Offset out of bounds!")};
     }
 
     return static_cast<uint32_t>(data[offset])               // Byte 1
@@ -15,22 +16,34 @@ uint32_t ReadU32(std::span<const uint8_t> data, size_t offset) {
            | static_cast<uint32_t>(data[offset + 3]) << 24;  // Byte 4
 }
 
-int32_t ReadI32(std::span<const uint8_t> data, size_t offset) { return static_cast<int32_t>(ReadU32(data, offset)); }
+Core::Result<int32_t> ReadI32(std::span<const uint8_t> data, size_t offset) {
+    auto ret = ReadU32(data, offset);
+    if (!ret) {
+        return Core::Unexpected{ret.error()};
+    }
+    return static_cast<int32_t>(ret.value());
+}
 
-uint16_t ReadU16(std::span<const uint8_t> data, size_t offset) {
+Core::Result<uint16_t> ReadU16(std::span<const uint8_t> data, size_t offset) {
     if (offset + sizeof(uint16_t) > data.size()) {
-        throw Core::OutOfRange("ReadU16: Offset out of bounds!");
+        return Core::Unexpected{WadError("ReadU16: Offset out of bounds!")};
     }
 
     return static_cast<uint16_t>(static_cast<uint32_t>(data[offset])               // Byte 1
                                  | static_cast<uint32_t>(data[offset + 1]) << 8);  // Byte 2
 }
 
-int16_t ReadI16(std::span<const uint8_t> data, size_t offset) { return static_cast<int16_t>(ReadU16(data, offset)); }
+Core::Result<int16_t> ReadI16(std::span<const uint8_t> data, size_t offset) {
+    auto ret = ReadU16(data, offset);
+    if (!ret) {
+        return Core::Unexpected{ret.error()};
+    }
+    return static_cast<int16_t>(ret.value());
+}
 
-std::array<char, 8> ReadArray8(std::span<const uint8_t> data, size_t offset) {
+Core::Result<std::array<char, 8>> ReadArray8(std::span<const uint8_t> data, size_t offset) {
     if (offset + 8 > data.size()) {
-        throw Core::OutOfRange("ReadArray8: Offset out of bounds!");
+        return Core::Unexpected{WadError("ReadArray8: Offset out of bounds!")};
     }
 
     std::array<char, 8> name{};

@@ -59,7 +59,7 @@ void Init() {
         Write(Level::Warn, "Logger already initialized.");
         return;
     }
-    g_owner = spdlog::stdout_color_mt("MORPH");
+    g_owner = spdlog::stdout_color_mt("DOOMY");
     g_owner->set_pattern("%^[%l] %v%$");
     g_owner->set_level(ToSpd(g_level.load(std::memory_order_relaxed)));
     g_logger.store(g_owner.get(), std::memory_order_release);
@@ -89,4 +89,4 @@ void Write(Level lvl, std::string_view msg) noexcept {
     }
 }
 
-}  // namespace Morph::Core::Log
+}  // namespace Doomy::Core::Log

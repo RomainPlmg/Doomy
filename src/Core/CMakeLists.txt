@@ -7,6 +7,7 @@ doomy_add_module(Core
         include/Doomy/Core/Exception.hpp
         include/Doomy/Core/Error.hpp
         include/Doomy/Core/Types.hpp
+        include/Doomy/Core/Assert.hpp
 
     PRIVATE_DEPENDENCIES
         spdlog::spdlog

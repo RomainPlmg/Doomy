@@ -1,8 +1,10 @@
 #include "Doomy/Wad/WadFile.hpp"
 
+#include <cstdint>
 #include <format>
 #include <fstream>
 
+#include "Doomy/Core/Error.hpp"
 #include "Doomy/Wad/Reader.hpp"
 #include "Doomy/Wad/WadDirectory.hpp"
 #include "WadError.hpp"
@@ -26,34 +28,43 @@ Core::Result<Core::Scope<WadFile>> WadFile::Open(const std::filesystem::path& pa
     }
     file.seekg(0);
 
-    std::unique_ptr<WadFile> wad(new WadFile());
-    wad->m_Data.resize(fileSize);
+    std::vector<uint8_t> data(fileSize);
 
     // Copy data of the file into an array of bytes
-    if (!file.read(reinterpret_cast<char*>(wad->m_Data.data()), static_cast<std::streamsize>(wad->m_Data.size()))) {
+    if (!file.read(reinterpret_cast<char*>(data.data()), static_cast<std::streamsize>(data.size()))) {
         return Core::Unexpected{WadError(std::format("{}: Unable to read file", path.string()))};
     }
 
     // Check the type of the file (must be IWAD or PWAD)
-    std::string_view type(reinterpret_cast<const char*>(wad->m_Data.data()), 4);
+    std::string_view type(reinterpret_cast<const char*>(data.data()), 4);
     if (type != "IWAD" && type != "PWAD") {
         return Core::Unexpected{WadError(std::format("{}: Unknown WAD type {}", path.string(), type))};
     }
 
-    wad->m_NbLumps = ReadU32(wad->m_Data, 4);
-    wad->m_InfoTableOfs = ReadU32(wad->m_Data, 8);
+    auto nbLumpsRet = ReadU32(data, 4);
+    if (!nbLumpsRet) {
+        return Core::Unexpected{nbLumpsRet.error()};
+    }
 
-    const uint64_t tableEnd = static_cast<uint64_t>(wad->m_InfoTableOfs) + static_cast<uint64_t>(wad->m_NbLumps) * 16u;
+    auto infoTableOffRet = ReadU32(data, 8);
+    if (!infoTableOffRet) {
+        return Core::Unexpected{infoTableOffRet.error()};
+    }
+
+    const uint64_t tableEnd = static_cast<uint64_t>(*infoTableOffRet) + static_cast<uint64_t>(*nbLumpsRet) * 16u;
 
     if (tableEnd > static_cast<uint64_t>(fileSize)) {
         return Core::Unexpected{WadError(std::format("{}: Corrupted directory", path.string()))};
     }
 
-    return wad;
+    return Core::Scope<WadFile>(new WadFile(std::move(data), *nbLumpsRet, *infoTableOffRet));
 }
 
 std::span<const uint8_t> WadFile::ReadLump(const WadDirEntry& entry) const {
     return std::span(m_Data).subspan(entry.filePos, entry.size);
 }
+
+WadFile::WadFile(std::vector<uint8_t> data, uint32_t nbLumps, uint32_t infoTableOff)
+    : m_Data(std::move(data)), m_NbLumps(nbLumps), m_InfoTableOff(infoTableOff) {}
 
 }  // namespace Doomy::Wad

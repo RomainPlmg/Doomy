@@ -21,4 +21,4 @@ using Unexpected = std::unexpected<Error>;
 template <typename T>
 using Result = std::expected<T, Error>;
 
-}  // namespace Dommy::Core
+}  // namespace Doomy::Core

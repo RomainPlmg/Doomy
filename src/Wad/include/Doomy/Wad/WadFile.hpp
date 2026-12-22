@@ -20,13 +20,14 @@ class WadFile {
 
     [[nodiscard]] std::span<const uint8_t> GetData() const noexcept { return m_Data; }
     [[nodiscard]] uint32_t GetNbLumps() const noexcept { return m_NbLumps; }
-    [[nodiscard]] uint32_t GetInfoTableOfs() const noexcept { return m_InfoTableOfs; }
+    [[nodiscard]] uint32_t GetInfoTableOff() const noexcept { return m_InfoTableOff; }
 
    private:
-    WadFile() = default;
+    WadFile(std::vector<uint8_t> data, uint32_t nbLumps, uint32_t infoTableOff);
+
     std::vector<uint8_t> m_Data{};
     uint32_t m_NbLumps = 0;
-    uint32_t m_InfoTableOfs = 0;
+    uint32_t m_InfoTableOff = 0;
 };
 
 }  // namespace Doomy::Wad
